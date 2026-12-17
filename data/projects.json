@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-17",
+  "featured": {
+    "repo": "takiAA/twitter-scraper-mcp",
+    "stars": 26,
+    "description": "让 AI 助手搜索 X、读取时间线和对话串。我的 MCP 服务在本地管理登录凭据，返回带来源的结构化结果。",
+    "languages": [
+      "TypeScript",
+      "Python",
+      "JavaScript"
+    ]
+  },
+  "contributions": [
+    {
+      "name": "Headroom",
+      "repo": "headroomlabs-ai/headroom",
+      "stars": 82202,
+      "description": "把工具输出、日志和检索结果压缩后再交给大模型，节省上下文空间。",
+      "contribution": "我修复了清理记忆时误删其他会话数据的问题，让全文和向量索引与实际删除范围保持一致。",
+      "prs": [
+        {
+          "number": 4305,
+          "title": "fix(memory): preserve parent scopes when clearing memories",
+          "mergedAt": "2026-11-05T04:48:52Z"
+        }
+      ]
+    },
+    {
+      "name": "nanobot",
+      "repo": "HKUDS/nanobot",
+      "stars": 50823,
+      "description": "能调用工具、处理本地文档的轻量级个人 AI 助手。",
+      "contribution": "我修复了 Excel 声明范围错误导致的单元格漏读，也解决了长 PDF 续读时跳过半页的问题。",
+      "prs": [
+        {
+          "number": 6060,
+          "title": "fix(documents): read cells beyond declared XLSX dimensions",
+          "mergedAt": "2026-10-05T14:33:31Z"
+        },
+        {
+          "number": 6093,
+          "title": "fix(documents): preserve complete PDF pages across reads",
+          "mergedAt": "2026-10-18T08:52:48Z"
+        }
+      ]
+    },
+    {
+      "name": "MCP-Go",
+      "repo": "mark3labs/mcp-go",
+      "stars": 9293,
+      "description": "为 Go 应用提供 MCP 客户端和服务端，连接模型、工具与数据源。",
+      "contribution": "我修复了复用 Go 对象解码时，上次工具调用的结果混入新响应的问题。",
+      "prs": [
+        {
+          "number": 1036,
+          "title": "fix(mcp): clear stale payloads when decoding tool results",
+          "mergedAt": "2026-10-09T09:14:11Z"
+        }
+      ]
+    },
+    {
+      "name": "nanoMuse",
+      "repo": "nano-muse/nanoMuse",
+      "stars": 4619,
+      "description": "在手机、电脑和浏览器之间协作的个人 AI 助手。",
+      "contribution": "我让长对话裁剪保留完整的工具调用与结果，减少历史翻页的重复扫描，并把请求计数写入移出事件循环。",
+      "prs": [
+        {
+          "number": 550,
+          "title": "fix(runtime): preserve tool exchanges in long context windows",
+          "mergedAt": "2026-10-23T05:40:10Z"
+        },
+        {
+          "number": 589,
+          "title": "fix(relay): bound history page scans by timestamp",
+          "mergedAt": "2026-10-25T04:13:47Z"
+        },
+        {
+          "number": 590,
+          "title": "fix(relay): offload request counter writes",
+          "mergedAt": "2026-10-25T04:31:44Z"
+        }
+      ]
+    },
+    {
+      "name": "tRPC-Agent-Go",
+      "repo": "trpc-group/trpc-agent-go",
+      "stars": 1971,
+      "description": "支持工作流、工具调用和知识检索的 Go 智能体框架。",
+      "contribution": "我让知识库在切分 JSON 文档时保留数字原文，避免大整数 ID 和高精度小数被舍入。",
+      "prs": [
+        {
+          "number": 2644,
+          "title": "knowledge: preserve numeric literals in JSON documents",
+          "mergedAt": "2026-10-13T08:06:38Z"
+        }
+      ]
+    },
+    {
+      "name": "Fantasy",
+      "repo": "charmbracelet/fantasy",
+      "stars": 1100,
+      "description": "用一套 Go 接口接入多家模型服务的智能体开发框架。",
+      "contribution": "我修正了 JSON 修复器对换页符和斜杠转义的处理，保留原本合法的字符串。",
+      "prs": [
+        {
+          "number": 397,
+          "title": "fix(jsonrepair): preserve form-feed and slash escapes",
+          "mergedAt": "2026-09-29T13:56:09Z"
+        }
+      ]
+    }
+  ]
+}

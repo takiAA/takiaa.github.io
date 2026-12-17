@@ -1,0 +1,125 @@
+#prose mark[data-quote] {
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 0 -2px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+#prose mark[data-quote]:is(.has-comment,:hover) {
+  background: color-mix(in srgb, var(--accent) 23%, transparent);
+}
+.quote-count:not(:empty) {
+  margin-inline-start: .2rem;
+  font: .875rem var(--mono);
+  color: var(--accent);
+}
+.quote-actions[hidden], #notebook[hidden], .quote-status:empty { display: none }
+.quote-actions, .quote-status {
+  position: fixed;
+  z-index: 999;
+  border-radius: .6rem;
+  background: #121e37;
+  color: white;
+  box-shadow: 0 5px 24px #0b163c30;
+  border: 1px solid #ffffff24;
+}
+.quote-actions { display: flex; padding: .15rem; user-select: none }
+.quote-status {
+  max-width: calc(100% - 2rem);
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  width: max-content;
+  padding: .65rem 1rem;
+  font-size: .925rem;
+  pointer-events: none;
+}
+.quote-panel button, .quote-actions button {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: .4rem;
+  cursor: pointer;
+  padding: .6rem .85rem;
+  font: inherit;
+  font-size: .925rem;
+  min-height: 2.5rem;
+}
+.quote-actions button { display: flex; align-items: center; gap: .4rem }
+.quote-actions svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round }
+.quote-actions button:hover { background: #ffffff24 }
+.quote-panel {
+  box-sizing: border-box;
+  width: min(29rem, 100% - 2rem);
+  max-height: min(80dvh, 42rem);
+  margin: auto;
+  padding: 1.3rem;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  text-align: left;
+  font: inherit;
+  line-height: 1.65;
+  box-shadow: 0 18px 90px #080c2429;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.quote-panel::backdrop { background: #08142b59 }
+.quote-panel header, .quote-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+.quote-panel header { position: static; margin-bottom: .7rem; padding: 0; background: transparent; border: 0 }
+.quote-panel h2 { margin: 0; font-size: 1.2rem; color: var(--ink) }
+.quote-panel p { margin: .6rem 0 }
+.quote-panel button.quote-close { width: 2.5rem; padding: 0; color: var(--muted); font-size: 1.5rem; line-height: 1 }
+.quote-panel button:hover:not(:disabled) { background: var(--tint); color: var(--accent) }
+.quote-panel .quote-hint, .quote-item small { color: var(--muted); font-size: .875rem }
+.quote-panel blockquote, .quote-panel .quote-jump {
+  display: block;
+  width: 100%;
+  margin: .6rem 0;
+  padding: .4rem .8rem;
+  max-height: 8rem;
+  overflow: auto;
+  font-size: .95rem;
+  box-sizing: border-box;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: var(--tint);
+  color: var(--ink);
+  border-left: 3px solid var(--accent);
+  border-radius: 0;
+}
+.quote-panel textarea {
+  display: block;
+  padding: .65rem .8rem;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  width: 100%;
+  min-height: 8rem;
+  margin: 1rem 0 .45rem;
+  border-radius: .55rem;
+  resize: vertical;
+  font: inherit;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+.quote-panel :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.quote-row { justify-content: flex-end; margin-top: 1rem }
+.quote-panel .quote-primary, .quote-panel .quote-primary:hover:not(:disabled) { background: #224ed4; color: white }
+.quote-panel .quote-primary:hover:not(:disabled) { background: #203ea6 }
+.quote-panel .quote-delete { margin-right: auto; color: #ba3c40 }
+:root[data-theme=dark] .quote-panel .quote-delete { color: #ff9595 }
+.quote-item { padding: .7rem 0; border-top: 1px solid var(--line) }
+.quote-item p { white-space: pre-wrap }
+.quote-item .quote-edit { display: block; padding: .3rem 0; color: var(--accent) }
+.quote-item .quote-jump:disabled { cursor: default; opacity: .7 }
+@media print {
+  .note-tools, .quote-actions, .quote-status, .quote-panel { display: none !important }
+}
