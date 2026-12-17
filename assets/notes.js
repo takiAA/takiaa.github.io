@@ -270,3 +270,5 @@ function askOnline() {
 
 online.onclick = askOnline
 load()
+// On a slow connection the reader can select text before this module runs.
+showSelection()
