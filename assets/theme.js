@@ -10,16 +10,17 @@ switcher.onclick = () => {
   setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark')
   try { localStorage.setItem('theme', root.dataset.theme) } catch {}
 }
-const home = document.querySelector('a[data-home]')
-const code = document.querySelector('a[data-code]')
+const home = document.querySelector('[data-home]')
+const code = document.querySelector('[data-code]')
 if (home && code) {
+  const section = document.getElementById('contributions')
   const update = () => {
-    const section = document.getElementById('contributions')
-    const reading = window.scrollY + innerHeight >= document.body.offsetHeight - 2
-    const active = section.getBoundingClientRect().top <= 120 && !reading
+    const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+    const active = section.getBoundingClientRect().top <= 130 || (atEnd && window.scrollY > 0)
     code.classList.toggle('current', active)
-    home.classList.toggle('current', !active && !reading)
+    home.classList.toggle('current', !active)
   }
   window.addEventListener('scroll', update, {passive: true})
+  window.addEventListener('resize', update)
   update()
 }

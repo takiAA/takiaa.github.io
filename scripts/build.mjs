@@ -3,23 +3,28 @@ import MarkdownIt from 'markdown-it'
 import hljs from 'highlight.js'
 import { parse } from 'yaml'
 import { icon } from './icons.mjs'
-import { workstation } from './workstation.mjs'
 
 const site = 'https://takiaa.github.io'
 const github = 'https://github.com/'
 const source = JSON.parse(readFileSync('data/projects.json', 'utf8'))
 const {featured, contributions} = source
-const fit = contributions.filter(p => p.stars > 100 && p.prs.some(pr => pr.mergedAt))
-  .sort((a,b) => b.stars - a.stars)
-const count = fit.reduce((n, p) => n + p.prs.filter(pr => pr.mergedAt).length, 0)
+// An integrated PR keeps its own number and links to the maintainer's merge.
+function accepted(pr) {
+  if (pr.mergedAt) return true
+  return Boolean(pr.via?.mergedAt && pr.via.number && pr.via.evidence && pr.via.commit)
+}
+const fit = contributions.filter(p=>p.stars>100)
+  .map(p=>({...p,prs:p.prs.filter(accepted)})).filter(p=>p.prs.length)
+  .sort((a,b)=>b.stars-a.stars)
+const count = fit.reduce((n,p)=>n+p.prs.length,0)
 const md = new MarkdownIt({
   html:false, highlight(code, lang) {
     return lang && hljs.getLanguage(lang) ? hljs.highlight(code,{language:lang}).value : ''
   }
 })
 const esc = str => md.utils.escapeHtml(String(str))
-const biography = '我做 AI 应用和开发工具，关注智能体如何调用工具、管理记忆，以及在长对话中保留关键上下文。'
-const titleHome = 'takiAA · AI 应用开发与开源笔记'
+const biography = '我做 AI 开发工具，研究 Agent 的记忆与上下文。'
+const titleHome = 'takiAA · 开源与笔记'
 const posts = readdirSync('posts').filter(f => f.endsWith('.md')).map(file => {
   const slug = file.slice(0,-3)
   const raw = readFileSync('posts/'+file,'utf8').replace(/\r\n/g,'\n')
@@ -45,13 +50,20 @@ const posts = readdirSync('posts').filter(f => f.endsWith('.md')).map(file => {
 
 rmSync('dist',{recursive:true,force:true})
 cpSync('assets','dist/assets',{recursive:true})
-for (const font of ['space-grotesk','jetbrains-mono']){
+for (const font of ['space-grotesk','jetbrains-mono','caveat']){
   const base='node_modules/@fontsource-variable/'+font
   cpSync(base+'/files/'+font+'-latin-wght-normal.woff2','dist/assets/'+font+'.woff2')
   cpSync(base+'/LICENSE','dist/assets/'+font+'-license.txt')
 }
-writeFileSync('dist/assets/workstation.svg',workstation())
 writeFileSync('dist/.nojekyll','')
+// Keep the cat dark while lightening its pen outline on dark backgrounds.
+for (const name of ['cat','mark']) {
+  const drawing=readFileSync('assets/'+name+'.svg','utf8')
+  const outlined=drawing.replace(/stroke="#(252723|242521)"/g,'stroke="#eee9d8"')
+    .replace('stroke-width="2.8"','stroke-width="2.1"')
+    .replace('stroke-width="2" stroke-linecap','stroke-width="1.45" stroke-linecap')
+  writeFileSync('dist/assets/'+name+'-dark.svg',outlined)
+}
 function output(path,html){
   const folder='dist'+path
   mkdirSync(folder,{recursive:true})
@@ -75,6 +87,7 @@ function layout({title,description,path,article=false,body}){
 <link rel="canonical" href="${site+path}">
 <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="takiAA 的学习笔记">
 <link rel="icon" href="/assets/mark.svg">
+<link rel="preload" href="/assets/caveat.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <link rel="stylesheet" href="/assets/site.css">
@@ -84,14 +97,14 @@ ${article?'<link rel="stylesheet" href="/assets/notes.css"><script type="module"
 <body>
 <a class="skip" href="#content">跳到正文</a>
 <header class="top"><div class="wrap nav">
-  <a href="/" class="brand"><img src="/assets/mark.svg" width="29" height="29" alt="">takiAA</a>
+  <a href="/" class="brand"><img src="/assets/mark.svg" width="34" height="33" alt="">takiAA</a>
   <nav aria-label="主导航">
     <a href="/" ${home?'data-home class="current"':''}>首页</a>
     <a href="/#contributions" ${home?'data-code':''}>开源贡献</a>
     <a href="/learning/" ${!home?'class="current"':''}>学习笔记</a>
   </nav>
   <div class="actions">
-    <a class="gh" href="${github}takiAA" aria-label="takiAA 的 GitHub 主页">${icon('github')}<span>GitHub</span></a>
+    <a class="gh" href="${github}takiAA" aria-label="takiAA 的 GitHub 主页">${icon('github')}</a>
     <button id="theme" type="button" aria-label="切换主题">${icon('moon')}${icon('sun')}</button>
   </div>
 </div></header>
@@ -99,68 +112,78 @@ ${article?'<link rel="stylesheet" href="/assets/notes.css"><script type="module"
 <footer class="wrap foot"><span>© ${new Date().getUTCFullYear()} takiAA</span><a href="/feed.xml">${icon('rss')} RSS</a><a href="${github}takiAA">${icon('github')} GitHub</a></footer>
 </body></html>`
 }
-const stars = n=>`<span class="stars" title="${n.toLocaleString('en-US')} GitHub stars">${icon('star')}${n.toLocaleString('en-US')}</span>`
+const stars = n => `<span class="stars" title="${n.toLocaleString('en-US')} GitHub stars · ${source.date}">${icon('star')}${n.toLocaleString('en-US')}</span>`
 const profile = `<section class="hero">
   <div class="intro">
-    <div class="eyebrow"><span class="prompt">~/</span> hello, world</div>
-    <h1>takiAA<span class="cursor" aria-hidden="true"></span></h1>
+    <h1><span>Hi, I’m </span><b>takiAA<svg viewBox="0 0 225 20" aria-hidden="true"><path d="M3 14Q77-4 220 5 149 6 9 19Z" fill="currentColor"/><path d="M5 16Q118 1 223 7M28 18Q141 7 189 12" stroke="currentColor" stroke-width="2.7" fill="none" stroke-linecap="round"/></svg></b></h1>
     <p>${biography}</p>
-    <div class="stack"><span>Python</span><span>Go</span><span>TypeScript</span></div>
+    <div class="stack">Python <i>·</i> Go <i>·</i> TypeScript</div>
   </div>
-  <div class="illustration"><img src="/assets/workstation.svg" width="392" height="280" alt="" fetchpriority="high"></div>
+  <img class="drawing" src="/assets/cat.svg" width="440" height="246" alt="" fetchpriority="high">
 </section>`
 function feature(p){
-  return `<section class="featured" aria-label="个人代表项目">
-    <div class="headline">${icon('folder')}<h2>个人项目</h2><span>FEATURED</span></div>
+  return `<section aria-label="我的项目">
     <a class="feature" href="${github+p.repo}">
-      <div class="project-logo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.3 8.4 8.6 11.5h-6.8l-5.3-7L5 21.9H1.9l7.8-8.8L1.4 2h7l4.8 6.3zm-1.2 17.9h1.9L7.4 3.8H5.3z"/></svg></div>
-      <div class="feature-copy"><div class="project-heading"><h3>${esc(p.repo.split('/')[1])}</h3>${stars(p.stars)}</div>
-      <p>${esc(p.description)}</p></div>
-      <div class="repo-action">${icon('github')} 查看仓库</div>
+      <svg class="folder-sketch" viewBox="0 0 54 44" aria-hidden="true" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6">
+      <path fill="var(--paper)" d="m6 38-2-30q-1-4 3-4l14-1 5 6q16-1 20 0l-1 30z"/>
+      <path fill="var(--brush)" d="M6 39 8 14q21 0 42-1l-4 25q-11 2-40 1Z"/>
+      <path fill="none" d="m23 22-5 4 5 4m10-9 5 4-5 5m-3-11-4 13" stroke-width="2.2"/></svg>
+      <div><span class="kicker">个人项目</span><div class="project-name"><h2>${esc(p.repo.split('/')[1])}</h2>${stars(p.stars)}</div></div>
+      <p>${esc(p.description)}</p>${icon('arrow')}
     </a>
   </section>`
 }
+function prLink(pr,url){
+  const original = `<a class="origin" href="${url}/pull/${pr.number}" title="${esc(pr.title)}">${icon(pr.via?'branch':'merge')}#${pr.number}</a>`
+  if (!pr.via) return original
+  return `<span class="via">${original} 由 <a href="${url}/pull/${pr.via.number}">#${pr.via.number}</a> 合入</span>
+    <a class="evidence" href="${esc(pr.via.evidence)}">维护者说明${icon('arrow')}</a>`
+}
 function project(p){
-  const slug=p.repo.split('/')[1].toLowerCase()
   const url=github+p.repo
   const note=posts.find(post=>post.project===p.repo)
-  return `<article class="project">
-  <div class="project-heading"><a class="project-name" href="${url}"><img src="/assets/${slug}.${slug==='nanobot'?'jpg':'png'}" width="32" height="32" loading="lazy" alt=""><h3>${esc(p.name)}</h3></a>
-  ${stars(p.stars)}</div>
-  <p class="about">${esc(p.description)}</p>
-  <p class="work">${esc(p.contribution)}</p>
-  <div class="pulls">${p.prs.filter(pr=>pr.mergedAt).map(pr=>`<a href="${url}/pull/${pr.number}" title="${esc(pr.title)}" aria-label="${esc(p.name)} 已合并 PR #${pr.number}">${icon('merge')}#${pr.number}</a>`).join('')}
-  ${note?`<a class="case" href="${note.path}" title="${esc(note.title)}">${icon('book')}技术笔记</a>`:''}</div>
-  </article>`
+  return `<details class="project">
+    <summary>
+      <span class="project-name">${esc(p.name)}</span>
+      ${stars(p.stars)}
+      <span class="work">${esc(p.contribution)}</span>
+      ${icon('plus')}
+    </summary>
+    <div class="detail">
+      <div class="about"><a href="${url}">${esc(p.repo)} ${icon('arrow')}</a>
+        <p>${esc(p.description)}</p></div>
+      <div class="proof"><p>${esc(p.detail)}</p>
+        <div class="pulls">${p.prs.map(pr=>prLink(pr,url)).join('')}
+        ${note?`<a class="case" href="${note.path}" title="${esc(note.title)}">${icon('book')}技术笔记</a>`:''}</div>
+      </div>
+    </div>
+  </details>`
 }
 function listing(items) {
   return items.map(p=>`<a class="entry" href="${p.path}">
-    <div class="entry-meta"><time datetime="${p.date}">${p.date.replaceAll('-','.')}</time><span>${esc(p.category)}</span></div>
-    <div><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p></div>
-    <span class="duration">${icon('time')}${p.minutes} 分钟</span>
+    <time datetime="${p.date}">${p.date.replaceAll('-','.')}</time>
+    <h3>${esc(p.title)}</h3><span>${esc(p.category)}</span>${icon('arrow')}
   </a>`).join('')
 }
 output('/',layout({title:titleHome,description:biography,path:'/',body:
   profile+feature(featured)+`
   <section id="contributions">
-    <div class="headline">${icon('merge')}<h2>开源贡献</h2><span>${fit.length} 个项目 · ${count} 个已合并 PR</span></div>
-    <div class="project-grid">${fit.map(project).join('')}</div>
-    <div class="refreshed">GitHub 星数统计于 ${source.date.replaceAll('-','.')}</div>
+    <div class="headline"><h2>开源贡献</h2><span title="GitHub 星数统计于 ${source.date}">${fit.length} 个项目 · ${count} 项贡献</span></div>
+    ${fit.map(project).join('')}
   </section>
   <section class="recent">
-    <div class="headline">${icon('book')}<h2>我最近在学什么</h2><a href="/learning/">全部笔记</a></div>
+    <div class="headline"><h2>我最近在学什么</h2><a href="/learning/">全部笔记${icon('arrow')}</a></div>
     ${listing(posts.slice(0,3))}
   </section>`}))
 output('/learning/',layout({title:'我最近在学什么 · takiAA',description:'takiAA 的技术笔记，记录读过的文章、论文和开源项目。',path:'/learning/',body:`
-  <div class="notes-head"><div class="eyebrow">~/ learning</div><h1>我最近在学什么</h1>
-  <p>从文章、论文和开源项目里，记下值得再看一遍的细节。</p></div>
+  <div class="notes-head"><h1>我最近在学什么</h1>${icon('sketch')}</div>
   <div class="archive">${listing(posts)}</div>`}))
 for(const p of posts){
   const toc=p.sections.map(s=>`<a href="#${s.id}">${esc(s.text)}</a>`).join('')
   output(p.path, layout({title:p.title+' · takiAA',description:p.summary,path:p.path,article:true,body:`
   <div class="reader">
     <article class="post">
-      <a href="/learning/" class="eyebrow">~/ learning</a>
+      <a href="/learning/" class="eyebrow">← 学习笔记</a>
       <h1>${esc(p.title)}</h1>
       <div class="post-meta"><strong>takiAA</strong> · <time datetime="${p.date}">${p.date.replaceAll('-','.')}</time> · ${esc(p.category)} · ${p.minutes} 分钟</div>
       <div class="note-tools"><button type="button" id="notebook">${icon('note')}我的批注</button>
@@ -176,4 +199,4 @@ writeFileSync('dist/feed.xml',`<?xml version="1.0" encoding="UTF-8"?>
 ${posts.map(p=>`<item><title>${esc(p.title)}</title><link>${site+p.path}</link><guid>${site+p.path}</guid><pubDate>${new Date(p.date).toUTCString()}</pubDate><description>${esc(p.summary)}</description></item>`).join('\n')}
 </channel></rss>`)
 writeFileSync('dist/sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/learning/',...posts.map(p=>p.path)].map(path=>'<url><loc>'+site+path+'</loc></url>').join('')+'</urlset>')
-console.log(`Built ${posts.length} posts, ${fit.length} projects and ${count} merged PRs`)
+console.log(`Built ${posts.length} posts, ${fit.length} projects and ${count} accepted contributions`)

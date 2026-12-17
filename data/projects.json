@@ -3,34 +3,30 @@
   "featured": {
     "repo": "takiAA/twitter-scraper-mcp",
     "stars": 26,
-    "description": "让 AI 助手搜索 X、读取时间线和对话串。我的 MCP 服务在本地管理登录凭据，返回带来源的结构化结果。",
-    "languages": [
-      "TypeScript",
-      "Python",
-      "JavaScript"
-    ]
+    "description": "让 AI 助手搜索 X 上的帖子和对话。"
   },
   "contributions": [
     {
       "name": "Headroom",
       "repo": "headroomlabs-ai/headroom",
-      "stars": 82202,
-      "description": "把工具输出、日志和检索结果压缩后再交给大模型，节省上下文空间。",
-      "contribution": "我修复了清理记忆时误删其他会话数据的问题，让全文和向量索引与实际删除范围保持一致。",
+      "stars": 82203,
+      "description": "压缩大模型的上下文，减少输入开销。",
+      "contribution": "修复跨会话误删记忆",
       "prs": [
         {
           "number": 4305,
           "title": "fix(memory): preserve parent scopes when clearing memories",
           "mergedAt": "2026-11-05T04:48:52Z"
         }
-      ]
+      ],
+      "detail": "统一主表、全文索引与向量索引的删除范围。"
     },
     {
       "name": "nanobot",
       "repo": "HKUDS/nanobot",
-      "stars": 50823,
-      "description": "能调用工具、处理本地文档的轻量级个人 AI 助手。",
-      "contribution": "我修复了 Excel 声明范围错误导致的单元格漏读，也解决了长 PDF 续读时跳过半页的问题。",
+      "stars": 50825,
+      "description": "能调用工具和读取文档的个人 AI 助手。",
+      "contribution": "修复 Excel 和 PDF 读取不全的问题",
       "prs": [
         {
           "number": 6060,
@@ -42,28 +38,50 @@
           "title": "fix(documents): preserve complete PDF pages across reads",
           "mergedAt": "2026-10-18T08:52:48Z"
         }
-      ]
+      ],
+      "detail": "读取声明范围以外的单元格，长 PDF 从完整页继续读。"
+    },
+    {
+      "name": "Instructor",
+      "repo": "567-labs/instructor",
+      "prs": [
+        {
+          "number": 2722,
+          "title": "fix(multimodal): detect long raw Base64 PDF input",
+          "via": {
+            "number": 2898,
+            "mergedAt": "2026-11-05T18:46:52Z",
+            "evidence": "https://github.com/567-labs/instructor/pull/2722#issuecomment-6663559912",
+            "commit": "15767b075e11ecb4c1fe07e534ac592d9a5e105d"
+          }
+        }
+      ],
+      "stars": 14196,
+      "description": "用 Pydantic 校验模型输出。",
+      "contribution": "修复长 Base64 PDF 的识别问题",
+      "detail": "保留原始 PDF 数据，补充 6 个回归用例。"
     },
     {
       "name": "MCP-Go",
       "repo": "mark3labs/mcp-go",
       "stars": 9293,
-      "description": "为 Go 应用提供 MCP 客户端和服务端，连接模型、工具与数据源。",
-      "contribution": "我修复了复用 Go 对象解码时，上次工具调用的结果混入新响应的问题。",
+      "description": "用 Go 构建 MCP 客户端和服务端。",
+      "contribution": "修复工具结果解码时的数据残留",
       "prs": [
         {
           "number": 1036,
           "title": "fix(mcp): clear stale payloads when decoding tool results",
           "mergedAt": "2026-10-09T09:14:11Z"
         }
-      ]
+      ],
+      "detail": "重置复用对象，避免上一次调用的结果混进新响应。"
     },
     {
       "name": "nanoMuse",
       "repo": "nano-muse/nanoMuse",
-      "stars": 4619,
-      "description": "在手机、电脑和浏览器之间协作的个人 AI 助手。",
-      "contribution": "我修复了长对话丢失工具调用的问题，把计数写入移出事件循环，并在 2 万条样本的深分页测试中将 SQLite 指令数从约 12.6 万降至约 400。",
+      "stars": 4620,
+      "description": "跨手机、电脑和浏览器的个人 AI 助手。",
+      "contribution": "优化历史分页、请求计数和对话裁剪",
       "prs": [
         {
           "number": 550,
@@ -80,35 +98,38 @@
           "title": "fix(relay): offload request counter writes",
           "mergedAt": "2026-10-25T04:31:44Z"
         }
-      ]
+      ],
+      "detail": "2 万条样本深分页测试中，SQLite 指令数从约 12.6 万降至约 400。"
     },
     {
       "name": "tRPC-Agent-Go",
       "repo": "trpc-group/trpc-agent-go",
       "stars": 1971,
-      "description": "支持工作流、工具调用和知识检索的 Go 智能体框架。",
-      "contribution": "我让知识库在切分 JSON 文档时保留数字原文，避免大整数 ID 和高精度小数被舍入。",
+      "description": "支持工作流和知识检索的 Go 智能体框架。",
+      "contribution": "保留 JSON 大整数与小数精度",
       "prs": [
         {
           "number": 2644,
           "title": "knowledge: preserve numeric literals in JSON documents",
           "mergedAt": "2026-10-13T08:06:38Z"
         }
-      ]
+      ],
+      "detail": "切分文档时保留数字原文，避免大整数和高精度小数被舍入。"
     },
     {
       "name": "Fantasy",
       "repo": "charmbracelet/fantasy",
       "stars": 1100,
-      "description": "用一套 Go 接口接入多家模型服务的智能体开发框架。",
-      "contribution": "我修正了 JSON 修复器对换页符和斜杠转义的处理，保留原本合法的字符串。",
+      "description": "用统一的 Go 接口调用多家模型服务。",
+      "contribution": "修正 JSON 转义字符处理",
       "prs": [
         {
           "number": 397,
           "title": "fix(jsonrepair): preserve form-feed and slash escapes",
           "mergedAt": "2026-09-29T13:56:09Z"
         }
-      ]
+      ],
+      "detail": "修复换页符和斜杠转义，保留原本合法的字符串。"
     }
   ]
 }

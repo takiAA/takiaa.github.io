@@ -28,7 +28,12 @@ summary: 用一句话介绍这篇笔记解决的问题。
 
 ## 维护项目和贡献
 
-[data/projects.json](data/projects.json) 是按日期核对的公开数据快照。个人代表项目取[自有公开非 fork 项目](https://github.com/takiAA?tab=repositories&type=source&sort=stargazers)中星数最高的项目。外部项目按[已合并 PR](https://github.com/search?q=is%3Apr+is%3Amerged+author%3AtakiAA+is%3Apublic&type=pullrequests)核对，只展示大于 100 星的项目。更新快照时同时核对日期、星数、合并时间、贡献描述和项目图标。仓库星数属于对应项目。
+[data/projects.json](data/projects.json) 是按日期核对的公开数据快照。个人代表项目取[自有公开非 fork 项目](https://github.com/takiAA?tab=repositories&type=source&sort=stargazers)中星数最高的项目。外部项目从[所有公开 PR](https://github.com/search?q=is%3Apr+author%3AtakiAA+is%3Apublic&type=pullrequests)核对，只展示超过 100 星且有贡献进入上游的项目。
+
+- 直接合并的 PR 记录 GitHub 返回的 `mergedAt`。
+- 如果维护者整合了多个 PR，在原 PR 下用 `via` 保存实际合并的 PR 编号、合并时间、归属证据和提交哈希，见 Instructor #2722。只计一次。先核实维护者说明、合并记录及主分支代码。
+- 未合并的提议、第三方 fork 采用的提交以及他人独立实现的修复不计入。
+- 更新时核对快照日期与各项目星数。
 
 ## 本地预览
 
@@ -46,4 +51,4 @@ npm run preview
 
 普通划线和批注保存在当前浏览器的 localStorage，清除站点数据后会丢失。读者主动开启[在线批注](https://web.hypothes.is/help/embedding-hypothesis-in-websites-and-platforms/)后才加载 Hypothesis 客户端。两种模式的笔记独立，登录 Hypothesis 后可选择公开或仅自己可见。
 
-项目头像来自各自的 GitHub 组织。Space Grotesk 和 JetBrains Mono 字体随站点托管，字体许可随构建产物一起发布。
+Caveat、Space Grotesk 和 JetBrains Mono 字体随站点托管，字体许可随构建产物一起发布。
