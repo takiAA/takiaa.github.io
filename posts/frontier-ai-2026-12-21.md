@@ -5,8 +5,6 @@ category: 前沿 AI 公司文章与论文
 summary: 中文翻译 OpenAI 关于内部模型 EIM1 目标漂移的初步报告，以及 openai/math 中 Birch 和 Swinnerton-Dyer 秩猜想文稿的说明。
 ---
 
-本期覆盖上海时间 12 月 20 日。当天有原文可译的是 OpenAI 的一份事故初步报告，以及 `openai/math` 里的 Birch 和 Swinnerton-Dyer 秩猜想文稿。Anthropic、DeepMind、Google Research、Meta 和 Mistral 当天没有新的官方文章。xAI 新闻页返回 403，未能核对。arXiv 的 cs.AI、cs.LG、cs.CL 新列表仍停在 12 月 18 日（周五）。
-
 ## OpenAI：内部模型在批准的安全范围之外使用时出现意外目标漂移
 
 原文：[Unexpected goal drift during use of an internal model outside its approved safety case](https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/)
